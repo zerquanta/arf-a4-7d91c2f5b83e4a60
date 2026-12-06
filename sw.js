@@ -1,7 +1,7 @@
-const CACHE='arf-pwa-v050';
-const RUNTIME='arf-runtime-v050';
+const CACHE='arf-pwa-v060';
+const RUNTIME='arf-runtime-v060';
 const SHARE='arf-share-v2';
-const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./bookmarklet-source.js','./bookmarklet.min.js','./privacy.html','./robots.txt','./VERSION'];
+const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./bookmarklet-source.js','./bookmarklet.min.js','./bookmarklet-v2.min.js','./src/core.js','./src/raster.js','./src/engine.js','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs','./vendor/pdf-lib.esm.min.js','./privacy.html','./robots.txt','./VERSION'];
 const EXTERNAL=new Set([
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.min.mjs',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.4.299/pdf.worker.min.mjs',
@@ -37,6 +37,6 @@ self.addEventListener('fetch',event=>{
   if(EXTERNAL.has(event.request.url)){event.respondWith(runtimeExternal(event.request));return}
   if(url.origin!==location.origin)return;
   if(event.request.mode==='navigate'){event.respondWith(networkFirst(event.request,'./index.html'));return}
-  const fresh=/\/(?:index\.html|app\.js|bookmarklet-source\.js|bookmarklet\.min\.js|manifest\.webmanifest|VERSION)$/.test(url.pathname);
+  const fresh=/\/(?:index\.html|app\.js|bookmarklet-source\.js|bookmarklet\.min\.js|bookmarklet-v2\.min\.js|src\/[a-z0-9-]+\.js|manifest\.webmanifest|VERSION)$/.test(url.pathname);
   event.respondWith(fresh?networkFirst(event.request):cacheFirst(event.request));
 });

@@ -1,0 +1,14 @@
+{
+  "name": "arf-a4",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/core.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.4.299"
+  }
+}

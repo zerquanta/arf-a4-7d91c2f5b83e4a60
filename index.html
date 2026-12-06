@@ -35,7 +35,7 @@
         <span id="installState" class="status-pill neutral">…</span>
         <span class="status-pill ok">PDF locale</span>
       </div>
-      <span class="small">PDF.js e pdf-lib sono versionati; se non sono presenti localmente vengono caricati dai CDN indicati nella <a href="./privacy.html">pagina privacy</a> e messi in cache quando possibile.</span>
+      <span class="small">PDF.js e pdf-lib sono inclusi nel sito (cartella <code>vendor/</code>) e funzionano offline; solo se mancassero vengono caricati dai CDN indicati nella <a href="./privacy.html">pagina privacy</a>.</span>
     </section>
 
     <section class="card">
@@ -46,6 +46,14 @@
       </div>
 
       <div id="tab-pdf" class="tabpane active">
+        <div class="engine-row">
+          <label>Motore
+            <select id="engineSelect">
+              <option value="v2">v2 avanzata (ritaglio, rendering di riserva, formati)</option>
+              <option value="v1">v1 classica (ricentra il foglio A4 originale)</option>
+            </select>
+          </label>
+        </div>
         <h2>Correggi un PDF già scaricato</h2>
         <p>Carica il PDF che Amazon/Chrome ha tagliato, duplicato o diviso su più A4. L'app prova a recuperare direttamente i fogli originali incorporati.</p>
         <label id="dropZone" class="dropzone">
@@ -76,6 +84,12 @@
       <div id="tab-bookmarklet" class="tabpane">
         <h2>Stampa direttamente dalla pagina Amazon</h2>
         <p>È il percorso migliore quando hai ancora il link: il bookmarklet recupera le immagini A4 originali prima che la stampa HTML di Amazon le spezzi.</p>
+        <label class="engine-row">Versione bookmarklet
+          <select id="bmVersion">
+            <option value="v2">v2 avanzata (ritaglio, formati, foglio interno con barcode, multilingua)</option>
+            <option value="v1">v1 classica (quella già in uso)</option>
+          </select>
+        </label>
         <div class="bookmark-box">
           <a id="bookmarkletAnchor" class="button" href="#">🖨 Reso Amazon A4</a>
           <button id="copyBookmarkletBtn" class="secondary" type="button">Copia bookmarklet</button>
@@ -116,8 +130,30 @@
         </div>
       </div>
       <div id="componentList" class="components"></div>
+      <div id="v2Options" class="v2-only v2opts">
+        <label>Formato
+          <select id="formatSelect">
+            <option value="a4">A4 intero (1 per foglio)</option>
+            <option value="two">2 per foglio A4</option>
+            <option value="four">4 per foglio A4</option>
+            <option value="a5">A5 (148×210)</option>
+            <option value="a6">A6 (105×148)</option>
+            <option value="t10x15">10×15 cm (termica)</option>
+          </select>
+        </label>
+        <label class="chk"><input id="optTrim" type="checkbox" checked> Ritaglia sul contenuto</label>
+        <label>Dimensione
+          <select id="optScale">
+            <option value="original">Originale (consigliata)</option>
+            <option value="crisp">Riempi, nitido (intero)</option>
+            <option value="fit">Riempi al massimo</option>
+          </select>
+        </label>
+        <label class="chk"><input id="optBw" type="checkbox"> Bianco/nero netto</label>
+        <p class="small">«2/4 per foglio» mette più etichette (anche di più colli) sullo stesso A4, con linee di taglio. Istruzioni e riepiloghi restano su un A4 intero.</p>
+      </div>
       <div class="exportbar">
-        <label>Margine A4
+        <label>Margine
           <select id="marginSelect">
             <option value="3">3 mm</option>
             <option value="5" selected>5 mm</option>
@@ -125,13 +161,14 @@
             <option value="10">10 mm</option>
           </select>
         </label>
-        <button id="generateBtn" type="button">Crea PDF A4 corretto</button>
+        <button id="generateBtn" type="button">Crea PDF corretto</button>
       </div>
     </section>
 
     <section id="resultSection" class="card hidden">
       <h2>PDF pronto</h2>
       <p id="resultSummary"></p>
+      <div id="resultPreview" class="result-preview hidden" aria-live="polite"></div>
       <div class="result-actions">
         <button id="openPdfBtn" type="button">Apri PDF / Stampa</button>
         <button id="downloadPdfBtn" class="secondary" type="button">Scarica PDF</button>
@@ -152,7 +189,7 @@
     </section>
   </main>
 
-  <footer class="app-footer"><span>v0.5.0 · GitHub Pages · elaborazione locale</span> · <a href="./privacy.html">Privacy</a></footer>
+  <footer class="app-footer"><span>v0.6.0 · GitHub Pages · elaborazione locale</span> · <a href="./privacy.html">Privacy</a></footer>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
 </body>

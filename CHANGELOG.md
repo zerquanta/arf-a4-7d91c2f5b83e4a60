@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.6.0 — motore v2 (la v1 resta disponibile)
+
+La v1 (PWA e `bookmarklet.min.js`) è invariata ed è selezionabile: **Motore → v1 classica** nella scheda PDF e **Versione bookmarklet → v1** nella scheda Bookmarklet. La v2 è il default.
+
+- **Fallback con rendering:** se nel PDF non c'è un A4 raster recuperabile, la pagina viene resa a ~300 dpi e ritagliata.
+- **Ritaglio sul contenuto** (interruttore) e **dimensione originale** come default: l'etichetta mantiene la misura fisica voluta da Amazon invece di essere ridimensionata a caso.
+- **Stampa nitida:** raster a multiplo intero della risoluzione sorgente, niente interpolazione; opzione bianco/nero netto.
+- **Formati:** A4, A5, A6, 10×15 cm, 2 o 4 per foglio A4 (anche etichette di più colli) con linee di taglio.
+- **Anteprima reale** con righello in mm, dimensioni e dpi; avvisi per bassa risoluzione e margini ≤ 5 mm; promemoria "scala 100%".
+- **Bookmarklet v2:** pagine landscape corrette, nessuna pagina bianca finale, foglio interno clonato dal DOM (barcode compreso), riconoscimento multilingua (it, en, de, fr, es, nl, sv, pl).
+- Logica condivisa in `src/core.js`; build con `npm run build`, test con `npm test`; librerie PDF in `vendor/` (offline, CDN solo come riserva).
+
 ## 0.5.0 — debug
 
 - Debug completo anche **dentro il bookmarklet Amazon**, con pulsante `Copia debug`.

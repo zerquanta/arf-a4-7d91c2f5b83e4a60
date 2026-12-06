@@ -89,3 +89,17 @@ Il bookmarklet contiene un suo pannello `Debug`: se qualcosa non va, aprilo e us
 - Web Share Target non è supportato da tutti i browser/piattaforme.
 - Se Amazon cambia completamente il formato e non incorpora più fogli A4 recuperabili, servirà aggiornare il rilevamento.
 - Le librerie PDF arrivano da CDN; il contenuto del PDF non viene inviato ai CDN.
+
+## v1 e v2
+
+Dalla 0.6.0 ci sono due motori. La **v1** è quella storica (ricentra il foglio A4 originale) e resta selezionabile; la **v2** (default) aggiunge fallback con rendering, ritaglio, dimensione originale, formati e n-up, anteprima reale e bookmarklet migliorato. Il bookmarklet ha due versioni (`bookmarklet.min.js` = v1, `bookmarklet-v2.min.js` = v2): scegli quale copiare nella scheda Bookmarklet.
+
+## Sviluppo
+
+```bash
+npm install
+npm run build   # bookmarklet-v2.min.js, vendor/, FILES.txt, SHA256SUMS.txt
+npm test        # test unitari del nucleo (src/core.js)
+node tests/e2e.mjs && node tests/bookmarklet.e2e.mjs   # test in Chromium con PDF/pagine sintetici
+```
+Dopo aver modificato `src/*.js` esegui `npm run build` e carica anche i file generati. La CI (`.github/workflows/check.yml`) fallisce se non sono aggiornati.

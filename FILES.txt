@@ -1,11 +1,13 @@
 .nojekyll
 404.html
 CHANGELOG.md
+FILES.txt
 README.md
 TROUBLESHOOTING.md
 VERSION
 app.js
 bookmarklet-source.js
+bookmarklet-v2.min.js
 bookmarklet.min.js
 icon-192.png
 icon-512.png
@@ -14,5 +16,12 @@ index.html
 manifest.webmanifest
 privacy.html
 robots.txt
+src/bookmarklet-v2.js
+src/core.js
+src/engine.js
+src/raster.js
 styles.css
 sw.js
+vendor/pdf-lib.esm.min.js
+vendor/pdf.min.mjs
+vendor/pdf.worker.min.mjs
