@@ -28,6 +28,12 @@ new Function(code); // errore di sintassi → build fallita
 if (/%[0-9a-fA-F]{2}/.test(code)) throw new Error('bookmarklet v2 contiene sequenze %XX: verrebbero decodificate in un URL javascript:');
 await emit('bookmarklet-v2.min.js', code + '\n');
 
+// 1b) bookmarklet v1: stessa minificazione, così non va più allineato a mano
+const v1 = (await build({ entryPoints: [r('bookmarklet-source.js')], minify: true, target: 'es2020', write: false, legalComments: 'none' })).outputFiles[0].text.trim().replace(/\r?\n/g, '\\n');
+new Function(v1);
+if (/%[0-9a-fA-F]{2}/.test(v1)) throw new Error('bookmarklet v1 contiene sequenze %XX');
+await emit('bookmarklet.min.js', v1 + '\n');
+
 // 2) vendor locale (versioni fissate in package.json)
 const vendor = [
   ['node_modules/pdfjs-dist/build/pdf.min.mjs', 'vendor/pdf.min.mjs'],

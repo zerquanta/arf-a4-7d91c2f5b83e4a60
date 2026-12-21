@@ -1,11 +1,16 @@
 # Changelog
 
+## 0.6.2 — codice a barre anche nella v1
+
+- Bookmarklet v1: stessa correzione della v2 (immagine del codice sul foglio da inserire nel pacco). `bookmarklet.min.js` ora è generato da `npm run build`.
+- PWA v1: la pagina con codice e tabella articoli è selezionata come foglio interno.
+
 ## 0.6.1 — codice a barre da inserire nel pacco (v2)
 
 - Il bookmarklet v2 trova l'immagine del codice a barre (piccola, non A4, accanto al testo) e la mette sul foglio da inserire nel pacco; prima usciva solo la frase. Se non la trova lo segnala.
 - Le immagini marcate come etichette da Amazon sono riconosciute anche se non hanno proporzioni A4.
 - PDF: la pagina con codice e tabella articoli non è più classificata come semplice riepilogo.
-- La v1 non è cambiata e ha ancora questo difetto.
+- In questa versione la v1 non era ancora corretta (vedi 0.6.2).
 
 ## 0.6.0 — motore v2 (la v1 resta disponibile)
 
