@@ -1,5 +1,5 @@
-const CACHE='arf-pwa-v060';
-const RUNTIME='arf-runtime-v060';
+const CACHE='arf-pwa-v061';
+const RUNTIME='arf-runtime-v061';
 const SHARE='arf-share-v2';
 const CORE=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./bookmarklet-source.js','./bookmarklet.min.js','./bookmarklet-v2.min.js','./src/core.js','./src/raster.js','./src/engine.js','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs','./vendor/pdf-lib.esm.min.js','./privacy.html','./robots.txt','./VERSION'];
 const EXTERNAL=new Set([

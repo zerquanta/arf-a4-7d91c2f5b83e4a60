@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.1 — codice a barre da inserire nel pacco (v2)
+
+- Il bookmarklet v2 trova l'immagine del codice a barre (piccola, non A4, accanto al testo) e la mette sul foglio da inserire nel pacco; prima usciva solo la frase. Se non la trova lo segnala.
+- Le immagini marcate come etichette da Amazon sono riconosciute anche se non hanno proporzioni A4.
+- PDF: la pagina con codice e tabella articoli non è più classificata come semplice riepilogo.
+- La v1 non è cambiata e ha ancora questo difetto.
+
 ## 0.6.0 — motore v2 (la v1 resta disponibile)
 
 La v1 (PWA e `bookmarklet.min.js`) è invariata ed è selezionabile: **Motore → v1 classica** nella scheda PDF e **Versione bookmarklet → v1** nella scheda Bookmarklet. La v2 è il default.

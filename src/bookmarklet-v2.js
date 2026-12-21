@@ -2,7 +2,7 @@
 // Rispetto alla v1: ritaglio sul contenuto, ingrandimento nitido, formati / n-up,
 // pagine landscape corrette, nessuna pagina bianca finale, foglio interno clonato dal DOM
 // (barcode compreso) e riconoscimento multilingua. La v1 resta disponibile a parte.
-import { classifyText, a4Raster, safeUrl, normalizeText, layoutPages, FORMATS, isMulti, dpiNote, ENGINE_VERSION } from './core.js';
+import { classifyText, a4Raster, safeUrl, normalizeText, mentionsBarcode, layoutPages, FORMATS, isMulti, dpiNote, ENGINE_VERSION } from './core.js';
 import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
 
 (() => {
@@ -33,7 +33,7 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
       const p = el.parentElement;
       if (!p || p === document.body || p === document.documentElement) break;
       const t = normalizeText(p.innerText);
-      if (t.length > max || classifyText(t) !== kind || [...p.querySelectorAll('img')].some(big)) break;
+      if (t.length > max || classifyText(t) !== kind || [...p.querySelectorAll('img')].some(i => big(i) || i.classList.contains('return-label-image'))) break;
       el = p;
     }
     return el;
@@ -63,8 +63,40 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
   }
   const textFallback = (title, el) => `<h1 style="font-size:18pt;margin:0 0 8mm">${esc(title)}</h1><div style="font-size:11pt;line-height:1.45">${esc(normalizeText(el?.innerText).slice(0, 16000))}</div>`;
 
+  // L'immagine del codice a barre da inserire nel pacco è piccola (es. 467×135), non un foglio A4, e sta
+  // accanto al testo, non dentro: va cercata per testo alternativo o come prima immagine dopo l'istruzione.
+  async function findBarcode(textEl) {
+    const all = [...document.images];
+    const usable = async i => {
+      if (!(i.currentSrc || i.src)) return false;
+      if (!i.complete) await new Promise(res => { const t = setTimeout(res, 5000); const done = () => { clearTimeout(t); res(); }; i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true }); });
+      const w = i.naturalWidth, h = i.naturalHeight;
+      return w >= 150 && h >= 40 && !a4Raster(w, h).ok;
+    };
+    for (const i of all) if (mentionsBarcode(`${i.alt} ${i.title}`) && await usable(i)) return { img: i, how: 'alt' };
+    if (textEl) {
+      let scope = textEl;
+      for (let up = 0; up < 3 && scope.parentElement && scope.parentElement !== document.body; up++) {
+        scope = scope.parentElement;
+        for (const i of scope.querySelectorAll('img')) {
+          if (textEl.compareDocumentPosition(i) & Node.DOCUMENT_POSITION_FOLLOWING && await usable(i)) return { img: i, how: 'vicino al testo' };
+        }
+      }
+    }
+    return null;
+  }
+  // Foglio da inserire nel pacco: titolo, istruzione, linea di taglio e codice alla larghezza usata da Amazon.
+  function barcodeSheet(img, textEl) {
+    const title = normalizeText(img.alt) || 'Codice a barre identificativo';
+    const note = normalizeText(textEl?.innerText).slice(0, 300);
+    const px = Number(img.getAttribute('width')) || img.naturalWidth;
+    const mm = Math.min(180, px * 25.4 / 96);
+    return `<h1 style="font-size:16pt;margin:0 0 4mm">${esc(title)}</h1>${note && note !== title ? `<p style="margin:0">${esc(note)}</p>` : ''}<div style="border-top:.4mm dashed #000;margin:7mm 0 10mm"></div><div style="text-align:center"><img alt="${esc(title)}" src="${esc(img.currentSrc || img.src)}" style="width:${mm.toFixed(1)}mm;height:auto;image-rendering:pixelated"></div>`;
+  }
+
   async function getImages() {
     const srcs = [];
+    const marked = new Set([...document.querySelectorAll('img.return-label-image')].filter(i => !mentionsBarcode(i.alt)).map(i => i.currentSrc || i.src));
     for (const i of document.images) { const s = i.currentSrc || i.src; if (s) srcs.push(s); }
     let regexCount = 0;
     for (const m of document.documentElement.innerHTML.matchAll(/data:image\/(?:png|jpe?g|webp);base64,[A-Za-z0-9+/=]+/g)) { srcs.push(m[0]); regexCount++; }
@@ -77,7 +109,8 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
         const canvas = await toCanvas(src);
         const w = canvas.width, h = canvas.height, a = a4Raster(w, h);
         log('scan.image', { index: n + 1, source: src.startsWith('data:') ? 'data:image' : safeUrl(src), width: w, height: h, a4_like: a.ok, orientation: a.orientation });
-        if (!a.ok) continue;
+        // le immagini che Amazon marca come etichette valgono anche se non hanno proporzioni A4
+        if (!a.ok && !(marked.has(src) && w * h >= 200000)) continue;
         const key = src.startsWith('data:') ? `${src.length}:${src.slice(-48)}` : src;
         if (seen.has(key)) continue; seen.add(key);
         let bbox = null, tainted = false;
@@ -139,12 +172,12 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
       const html = await buildPrintHtml(cards, o);
       win.document.open(); win.document.write(html); win.document.close();
       log('output.open', { items: cards.length, options: o, auto_print: autoPrint });
-      if (autoPrint) { const go = () => setTimeout(() => { try { win.focus(); win.print(); log('output.print.called'); } catch (e) { log('output.print.error', { error: e.message }); } }, 450); if (win.document.readyState === 'complete') go(); else win.addEventListener('load', go, { once: true }); }
+      if (autoPrint) { const go = () => setTimeout(async () => { try { const imgs = [...win.document.images]; await Promise.all(imgs.map(i => i.decode().catch(() => { }))); if (imgs.some(i => !i.naturalWidth)) { log('output.image_broken'); alert('Un’immagine non si è caricata (il link Amazon può essere scaduto). Ricarica la pagina Amazon e riprova.'); return; } win.focus(); win.print(); log('output.print.called'); } catch (e) { log('output.print.error', { error: e.message }); } }, 450); if (win.document.readyState === 'complete') go(); else win.addEventListener('load', go, { once: true }); }
     } catch (e) { log('output.error', { error: e.message, stack: e.stack || '' }); try { win.close(); } catch { } alert('Return Fixer: ' + e.message); }
   }
 
   /* ----------------------------------------------------------------- pannello */
-  function overlay(items, inst, internal, prod) {
+  function overlay(items, inst, internal, prod, barcode) {
     const bg = document.createElement('div');
     Object.assign(bg.style, { position: 'fixed', inset: '0', zIndex: Z, background: '#000b', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '10px', fontFamily: 'system-ui,-apple-system,Segoe UI,sans-serif' });
     const box = document.createElement('div');
@@ -165,9 +198,16 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
     items.forEach((x, i) => card('img' + i, items.length === 2 ? `Etichetta ${i + 1}` : `Foglio A4 ${i + 1}`,
       x.bbox ? `ritagliato ${x.bbox.w}×${x.bbox.h}px su ${x.w}×${x.h}px` : `${x.w}×${x.h}px${x.tainted ? ' · non ritagliabile (CORS)' : ''}`, true,
       `<img src="${esc(x.thumb)}" style="width:100%;height:150px;object-fit:contain;background:#f3f4f6;border-radius:7px">`, 'img', { item: x }));
-    if (internal) card('internal', 'Foglio da inserire nel pacco', 'Copia fedele della sezione (barcode incluso): selezionato per sicurezza.', true, ico('📥', '#fff7ed'), 'doc', { html: snapshot(internal) || textFallback('Foglio da inserire nel pacco', internal), internal: true });
+    let missing = false;
+    if (barcode) card('internal', 'Codice a barre da inserire nel pacco', 'Immagine del codice trovata nella pagina: va dentro il pacco.', true,
+      `<img src="${esc(barcode.img.currentSrc || barcode.img.src)}" style="width:100%;height:95px;object-fit:contain;background:#fff7ed;border-radius:7px">`, 'doc', { html: barcodeSheet(barcode.img, internal), internal: true });
+    else if (internal) {
+      const html = snapshot(internal) || textFallback('Foglio da inserire nel pacco', internal);
+      missing = !/<(img|svg|canvas)\b/i.test(html);
+      card('internal', 'Foglio da inserire nel pacco', missing ? 'ATTENZIONE: ho trovato solo il testo, non l’immagine del codice a barre.' : 'Copia della sezione, immagini incluse.', true, ico(missing ? '⚠' : '📥', '#fff7ed'), 'doc', { html, internal: true });
+    }
     if (prod) card('product', 'Riepilogo articolo / pagina finale', 'Opzionale; includilo solo se Amazon lo richiede.', false, ico('📦'), 'doc', { html: snapshot(prod) || textFallback('Riepilogo articolo', prod) });
-    box.querySelector('[data-status]').textContent = `Trovati ${items.length} fogli A4 originali${internal ? ' · foglio interno rilevato' : ''}. Le etichette sono selezionate automaticamente.`;
+    box.querySelector('[data-status]').textContent = `Trovate ${items.length} etichette${barcode ? ' · codice a barre da inserire nel pacco trovato' : missing ? ' · ⚠ codice a barre NON trovato: non usare il foglio interno, stampalo da Amazon' : ''}. Le etichette sono selezionate automaticamente.`;
     const q = s => box.querySelector(s);
     q('[data-close]').onclick = () => { bg.remove(); window.__arfBookmarkletOpen = false; log('overlay.close'); };
     q('[data-rec]').onclick = () => cards.forEach(c => { c.cb.checked = c.kind === 'img' || !!c.internal; c.cb.onchange(); });
@@ -190,9 +230,10 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
       const inst = smallest('instructions', 100, 9000);
       const internal = smallest('internal_barcode', 20, 6500);
       const prod = smallest('product_info', 20, 6500);
-      log('text.classify', { instructions: !!inst, internal_barcode: !!internal, product_info: !!prod });
-      if (!imgs.length && !inst && !internal && !prod) { window.__arfBookmarkletOpen = false; log('bookmarklet.no_content'); alert('Non trovo fogli A4 o sezioni di reso in questa pagina. Apri prima la pagina etichetta / «Centro resi» e riprova.'); return; }
-      overlay(imgs, inst, internal, prod);
+      const barcode = await findBarcode(internal);
+      log('text.classify', { instructions: !!inst, internal_barcode: !!internal, product_info: !!prod, barcode_image: barcode ? { how: barcode.how, w: barcode.img.naturalWidth, h: barcode.img.naturalHeight } : null });
+      if (!imgs.length && !inst && !internal && !prod && !barcode) { window.__arfBookmarkletOpen = false; log('bookmarklet.no_content'); alert('Non trovo fogli A4 o sezioni di reso in questa pagina. Apri prima la pagina etichetta / «Centro resi» e riprova.'); return; }
+      overlay(imgs, inst, internal, prod, barcode);
     } catch (e) { window.__arfBookmarkletOpen = false; log('bookmarklet.failure', { error: e.message, stack: e.stack || '' }); alert('Return Fixer: ' + e.message + '\n\nRiprova e, se compare il pannello, copia il debug.'); }
   })();
 })();

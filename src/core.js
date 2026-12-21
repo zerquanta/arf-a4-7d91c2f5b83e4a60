@@ -2,7 +2,7 @@
 // Unica fonte per: classificazione multilingua, riconoscimento A4, ritaglio,
 // piano di rasterizzazione nitida e impaginazione (formati / n-up).
 
-export const ENGINE_VERSION = '2.0.0';
+export const ENGINE_VERSION = '2.0.1';
 export const A4_MM = [210, 297];
 export const OUT_DPI = 300;
 
@@ -25,14 +25,17 @@ const KW = {
   packWords: ['pacco', 'package', 'parcel', 'paket', 'colis', 'paquete', 'pakket', 'paczk']
 };
 const has = (t, list) => list.some(w => t.includes(w));
+export const mentionsBarcode = s => has(String(s || '').toLowerCase(), KW.barcodeWords);
 export const normalizeText = s => String(s || '').replace(/\s+/g, ' ').trim();
 
 /** @returns {'instructions'|'product_info'|'internal_barcode'|'other'} */
 export function classifyText(text) {
   const t = normalizeText(text).toLowerCase();
   if (has(t, KW.instructions)) return 'instructions';
-  if (has(t, KW.itemWords) && has(t, KW.qtyWords)) return 'product_info';
+  // il barcode viene prima del riepilogo: nella pagina Amazon (e nella sua stampa) il codice da
+  // inserire nel pacco sta sulla stessa pagina della tabella articoli e non va scartato con lei
   if (has(t, KW.barcodeWords) && has(t, KW.packWords)) return 'internal_barcode';
+  if (has(t, KW.itemWords) && has(t, KW.qtyWords)) return 'product_info';
   return 'other';
 }
 

@@ -14,6 +14,8 @@ test('classifyText: multilingua', () => {
   assert.equal(classifyText('Legen Sie den Barcode in das Paket'), 'internal_barcode');
   assert.equal(classifyText('Istruzioni per la restituzione: codice a barre nel pacco'), 'instructions'); // istruzioni ha la precedenza
   assert.equal(classifyText('Spedizione Poste Italiane'), 'other');
+  // pagina 4 di Amazon: codice da inserire + tabella articoli sulla stessa pagina
+  assert.equal(classifyText('Ritaglia il codice a barre e inseriscilo nel pacco. Descrizione articoli Quantità 1'), 'internal_barcode');
 });
 
 test('a4Raster', () => {

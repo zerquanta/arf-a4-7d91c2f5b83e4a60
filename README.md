@@ -100,6 +100,6 @@ Dalla 0.6.0 ci sono due motori. La **v1** è quella storica (ricentra il foglio 
 npm install
 npm run build   # bookmarklet-v2.min.js, vendor/, FILES.txt, SHA256SUMS.txt
 npm test        # test unitari del nucleo (src/core.js)
-node tests/e2e.mjs && node tests/bookmarklet.e2e.mjs   # test in Chromium con PDF/pagine sintetici
+node tests/e2e.mjs && node tests/bookmarklet.e2e.mjs && node tests/barcode.e2e.mjs   # test in Chromium con PDF/pagine sintetici
 ```
 Dopo aver modificato `src/*.js` esegui `npm run build` e carica anche i file generati. La CI (`.github/workflows/check.yml`) fallisce se non sono aggiornati.
