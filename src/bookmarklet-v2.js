@@ -48,11 +48,13 @@ import { toCanvas, contentBounds, renderPlan, cropThumb } from './raster.js';
       const dead = [];
       for (let i = 0; i < src.length; i++) {
         const s = src[i], d = dst[i];
-        if (/^(SCRIPT|IFRAME|NOSCRIPT|BUTTON|INPUT|FORM|VIDEO|AUDIO)$/.test(s.tagName)) { dead.push(d); continue; }
+        if (/^(SCRIPT|IFRAME|NOSCRIPT|BUTTON|INPUT|FORM|VIDEO|AUDIO|OBJECT|EMBED|LINK|META|BASE)$/i.test(s.tagName)) { dead.push(d); continue; }
         const cs = getComputedStyle(s); let css = '';
         for (const p of cs) css += `${p}:${cs.getPropertyValue(p)};`;
         d.setAttribute('style', css);
         d.removeAttribute('id'); d.removeAttribute('class');
+        // la copia gira in una finestra con l'origine di Amazon: niente gestori inline né URL javascript:
+        for (const a of [...d.attributes]) if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) d.removeAttribute(a.name);
         if (s.tagName === 'CANVAS') { try { const im = document.createElement('img'); im.src = s.toDataURL('image/png'); im.setAttribute('style', css); d.replaceWith(im); } catch { } }
         if (s.tagName === 'IMG') { d.src = s.currentSrc || s.src; d.removeAttribute('srcset'); d.removeAttribute('loading'); }
       }

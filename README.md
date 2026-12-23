@@ -15,16 +15,16 @@ PWA statica, mobile-first, senza backend. Corregge PDF di reso Amazon impaginati
 
 - Il PDF viene elaborato **nel browser** e non viene caricato su GitHub o su un server applicativo.
 - Non ci sono API, database, Python, Docker o backend.
-- PDF.js 6.4.299 e pdf-lib 1.17.1 sono caricati da CDN con versione fissata; dopo l'uso il service worker prova a servirli dalla cache.
+- PDF.js 6.4.299 e pdf-lib 1.17.1 sono inclusi in `vendor/` e funzionano offline; i CDN sono solo una riserva se quei file mancano.
 - Il bookmarklet è autonomo e non invia il contenuto Amazon alla PWA.
-- `robots.txt` e `noindex` scoraggiano l'indicizzazione. Non sono autenticazione: chi conosce l'URL GitHub Pages può aprire il sito.
+- `noindex` scoraggia l'indicizzazione. Non sono autenticazione: chi conosce l'URL GitHub Pages può aprire il sito.
 
 ## Pubblicazione su GitHub Pages — prima volta
 
 1. Accedi a GitHub e crea un repository **pubblico**. Se vuoi ridurre la scoperta casuale usa un nome lungo, per esempio `arf-a4-7d91c2f5b83e4a60`.
 2. Estrai lo ZIP di questa release sul PC.
 3. Nel repository premi **Add file → Upload files**.
-4. Carica **tutti i file contenuti nella cartella estratta**. `index.html` deve trovarsi nella radice del repository, non in una sottocartella.
+4. Carica **tutti i file e le cartelle** (`src/`, `vendor/` comprese) contenuti nella cartella estratta. `index.html` deve trovarsi nella radice del repository, non in una sottocartella.
 5. In fondo alla pagina premi **Commit changes**.
 6. Vai in **Settings → Pages**.
 7. In **Build and deployment → Source** scegli **Deploy from a branch**.
@@ -60,7 +60,7 @@ Questo evita del tutto la normale impaginazione di stampa Amazon.
 2. Scegli il PDF oppure condividilo verso la PWA da Android.
 3. Controlla le anteprime.
 4. Lascia selezionate le etichette e l'eventuale foglio interno.
-5. `Crea PDF A4 corretto` → `Apri PDF / Stampa`.
+5. `Crea PDF corretto` → `Apri PDF / Stampa`.
 
 ## Bookmarklet Android Chrome
 
@@ -74,7 +74,10 @@ Il bookmarklet contiene un suo pannello `Debug`: se qualcosa non va, aprilo e us
 ## File principali
 
 - `index.html` — UI PWA.
-- `app.js` — correzione PDF, Share Target, link Amazon, gestione PWA.
+- `app.js` — motore v1, Share Target, link Amazon, gestione PWA.
+- `src/` — nucleo comune, motore v2 e sorgente del bookmarklet v2.
+- `vendor/` — PDF.js e pdf-lib.
+- `tools/build.mjs` — genera bookmarklet minificati, `vendor/` e checksum.
 - `bookmarklet-source.js` — sorgente leggibile del bookmarklet.
 - `bookmarklet.min.js` — versione su una sola riga usata dalla PWA.
 - `sw.js` — service worker, cache e ricezione condivisioni.
@@ -88,7 +91,7 @@ Il bookmarklet contiene un suo pannello `Debug`: se qualcosa non va, aprilo e us
 - GitHub Pages non è privato: un URL lungo è solo difficile da indovinare.
 - Web Share Target non è supportato da tutti i browser/piattaforme.
 - Se Amazon cambia completamente il formato e non incorpora più fogli A4 recuperabili, servirà aggiornare il rilevamento.
-- Le librerie PDF arrivano da CDN; il contenuto del PDF non viene inviato ai CDN.
+- `robots.txt` in un sito di progetto GitHub Pages non viene letto dai motori di ricerca (vale solo nella radice del dominio): conta il `noindex`.
 
 ## v1 e v2
 

@@ -20,6 +20,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"></head><body styl
 <img src="${dataUri}" style="width:600px">
 <div id="instr"><h2>${T.inst.slice(0, 40)}</h2><p>${T.inst}</p></div>
 <div id="inner" style="border:2px solid #000;padding:10px;width:400px"><h3>${T.inner}</h3><p>${T.code} sotto</p>
+ <a href="javascript:void(0)" onclick="window.x=1">aiuto</a>
  <svg width="200" height="60" viewBox="0 0 200 60">${bars}</svg><p style="color:#c00;font-weight:bold">RESO-12345</p></div>
 </body></html>`;
 const browser = await chromium.launch();
@@ -48,6 +49,7 @@ async function printCase(format, { selectAll = false, scale } = {}) {
   const pdf = await popup.pdf({ preferCSSPageSize: true, printBackground: true });
   const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
   await writeFile(join(out, `bm-${format}-${lang}.pdf`), pdf);
+  ok(await popup.evaluate(() => [...document.querySelectorAll('*')].every(e => [...e.attributes].every(a => !/^on/i.test(a.name) && !/^javascript:/i.test(a.value)))), `${format}: nessun gestore inline nella copia`);
   await popup.close();
   return { sheets, pages };
 }

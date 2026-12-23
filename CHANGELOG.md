@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.3 — revisione completa
+
+- **Link `/gp/r.html`:** la destinazione veniva decodificata due volte, alterando i token con `%2F`, `%2B`, `%3D`.
+- **404:** da un indirizzo annidato il reindirizzamento andava in ciclo infinito.
+- **Aggiornamenti PWA:** la pagina non si ricarica più alla prima installazione né con un PDF aperto; la nuova cache scarica file freschi.
+- **PDF:** due file scelti di seguito non si mescolano; si può riscegliere lo stesso file; memoria di PDF.js liberata.
+- **v2:** se non riconosce nessuna etichetta, le pagine non classificate restano selezionate.
+- **Bookmarklet v2:** la copia delle sezioni Amazon non porta con sé script o gestori inline.
+- Privacy e README allineati alle librerie locali; versione unificata.
+
 ## 0.6.2 — codice a barre anche nella v1
 
 - Bookmarklet v1: stessa correzione della v2 (immagine del codice sul foglio da inserire nel pacco). `bookmarklet.min.js` ora è generato da `npm run build`.

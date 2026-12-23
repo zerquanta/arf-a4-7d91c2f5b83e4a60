@@ -3,8 +3,8 @@
 <h1>Privacy</h1>
 <p class="note"><strong>I PDF restano sul dispositivo.</strong> Amazon Return Fixer è una PWA statica e non possiede un backend, un database o un endpoint di upload.</p>
 <p>I PDF selezionati o ricevuti tramite il menu Condividi vengono letti e trasformati nel browser. Per i file condivisi, il service worker usa temporaneamente la Cache Storage locale del browser per passare il PDF alla schermata dell'app; dopo l'apertura la copia temporanea viene rimossa.</p>
-<p>PDF.js 6.4.299 e pdf-lib 1.17.1 sono caricati da CDN pubbliche con versione fissata e possono essere memorizzati nella cache del browser. I CDN ricevono la normale richiesta dei file JavaScript, ma <strong>non ricevono il contenuto dei PDF</strong>.</p>
+<p>PDF.js 6.4.299 e pdf-lib 1.17.1 sono inclusi nel sito (cartella <code>vendor/</code>). Solo se quei file mancassero vengono caricati da CDN pubbliche (cdnjs, jsDelivr) con versione fissata: in quel caso i CDN ricevono la normale richiesta dei file JavaScript, ma <strong>non ricevono il contenuto dei PDF</strong>.</p>
 <p>I link Amazon vengono analizzati localmente per estrarre la destinazione. Query e token non vengono inclusi nel debug. Il bookmarklet viene eseguito direttamente nella pagina Amazon già aperta e non invia cookie, password o etichette a Return Fixer.</p>
-<p>Il sito usa <code>noindex</code> e <code>robots.txt</code> per scoraggiare l'indicizzazione. Questo non equivale a un'autenticazione: un sito GitHub Pages resta accessibile a chi conosce l'URL.</p>
+<p>Il sito usa <code>noindex</code> per scoraggiare l'indicizzazione. Questo non equivale a un'autenticazione: un sito GitHub Pages resta accessibile a chi conosce l'URL.</p>
 <p><a href="./">Torna all'app</a></p>
 </body></html>

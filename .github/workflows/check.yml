@@ -7,6 +7,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm install
+      - run: npm ci
       - run: npm test
       - run: node tools/build.mjs --check   # fallisce se bookmarklet-v2.min.js / vendor / checksum non sono aggiornati

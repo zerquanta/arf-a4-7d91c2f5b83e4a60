@@ -4,10 +4,11 @@
 import { build } from 'esbuild';
 import { readFile, writeFile, copyFile, readdir, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { join, relative } from 'node:path';
 
 const check = process.argv.includes('--check');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const r = p => join(root, p);
 const problems = [];
 

@@ -2,7 +2,7 @@
 // Unica fonte per: classificazione multilingua, riconoscimento A4, ritaglio,
 // piano di rasterizzazione nitida e impaginazione (formati / n-up).
 
-export const ENGINE_VERSION = '2.0.1';
+export const ENGINE_VERSION = '2.0.2';
 export const A4_MM = [210, 297];
 export const OUT_DPI = 300;
 

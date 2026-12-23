@@ -71,6 +71,20 @@ ok(v1.some(t => /Etichetta/.test(t)), 'v1: etichetta raster trovata');
 ok(!v1.some(t => /rendering/.test(t)), 'v1: nessun fallback rendering (comportamento invariato)');
 await page.click('#generateBtn'); await page.waitForSelector('#resultSection:not(.hidden)'); 
 ok(await page.$eval('#resultPreview', e => e.classList.contains('hidden') || e.children.length === 0), 'v1: nessuna anteprima v2');
+// link /gp/r.html: i caratteri codificati dentro il token devono restare tali
+const target = 'https://www.amazon.it/spr/returns/label/x?token=ab%2Fcd%2Bef%3D';
+await page.click('.tab[data-tab="link"]'); await page.fill('#amazonLink', 'https://www.amazon.it/gp/r.html?U=' + encodeURIComponent(target)); await page.click('#prepareLinkBtn');
+ok(await page.getAttribute('#openAmazonBtn', 'href') === target, 'link gp/r.html decodificato una sola volta');
+// PDF senza etichette riconoscibili: la pagina resta selezionata; lo stesso file si può riscegliere
+await page.click('.tab[data-tab="pdf"]'); await page.selectOption('#engineSelect', 'v2');
+const { PDFDocument } = await import('pdf-lib');
+const plain = await PDFDocument.create(); plain.addPage().drawText('testo qualunque '.repeat(12), { x: 20, y: 700, size: 6 });
+const plainPath = join(outDir, 'plain.pdf'); await writeFile(plainPath, await plain.save());
+for (const giro of [1, 2]) {
+  await page.evaluate(() => { document.querySelector('#componentList').innerHTML = ''; });
+  await page.setInputFiles('#pdfInput', plainPath); await page.waitForSelector('.component', { timeout: 30000 });
+  ok(await page.$$eval('.component input', x => x.length === 1 && x[0].checked), `senza etichette: pagina selezionata (giro ${giro})`);
+}
 ok(errors.length === 0, 'nessun errore in console: ' + errors.join(' | '));
 await browser.close(); server.close();
 console.log(failures ? `\n${failures} FALLITI` : '\ntutto ok'); process.exit(failures ? 1 : 0);

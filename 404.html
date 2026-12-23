@@ -1,1 +1,5 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Amazon Return Fixer</title><script>location.replace('./');</script><p>Ritorno all'app…</p>
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Amazon Return Fixer</title><p>Pagina non trovata. <a id="home" href="/">Torna all'app</a></p><script>
+// './' non basta: da /repo/a/b punterebbe a /repo/a/, di nuovo 404, all'infinito
+const seg=location.pathname.split('/')[1];const home=location.hostname.endsWith('.github.io')&&seg?`/${seg}/`:'/';
+document.getElementById('home').href=home;if(location.pathname!==home)location.replace(home);
+</script>

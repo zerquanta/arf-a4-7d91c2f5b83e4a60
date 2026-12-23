@@ -49,7 +49,9 @@ export function createEngine(ctx) {
     const bytes = new Uint8Array(await file.arrayBuffer());
     state.sourceBytes = bytes.slice(); state.sourceName = file.name || 'reso-amazon.pdf'; state.sourceFile = file;
     log('v2.pdf.begin', { name: state.sourceName, bytes: bytes.byteLength, engine: 'v2' });
-    const pdf = await pdfjsLib.getDocument({ data: bytes, verbosity: 0 }).promise;
+    const task = pdfjsLib.getDocument({ data: bytes, verbosity: 0 });
+    state.pdfTask = task;
+    const pdf = await task.promise;
     state.pdfjsDoc = pdf;
     const comps = []; const byHash = new Map(); const pagesInfo = [];
     setProgress(0, pdf.numPages, 'Apro il PDF…');
@@ -105,6 +107,8 @@ export function createEngine(ctx) {
     }
     comps.sort((a, b) => (KIND_RANK[a.kind] - KIND_RANK[b.kind]) || (a.sourcePages[0] - b.sourcePages[0]));
     const labelCount = comps.filter(c => c.kind === 'label').length;
+    // nessuna etichetta riconosciuta: le pagine non classificate restano selezionate (come nella v1)
+    if (!labelCount) for (const c of comps) if (c.kind === 'other') c.defaultSelected = true;
     state.components = comps;
     state.analysis = { pageCount: pdf.numPages, pages: pagesInfo, labelCount, a4ImageCount: comps.filter(c => c.blob).length };
     log('v2.pdf.end', { pages: pdf.numPages, components: comps.length, labels: labelCount });
@@ -181,7 +185,8 @@ export function createEngine(ctx) {
     const box = $('#resultPreview'); if (!box) return;
     box.innerHTML = ''; box.classList.remove('hidden');
     const { pdfjsLib } = ctx.libs();
-    const doc = await pdfjsLib.getDocument({ data: result.bytes.slice(), verbosity: 0 }).promise;
+    const task = pdfjsLib.getDocument({ data: result.bytes.slice(), verbosity: 0 });
+    const doc = await task.promise;
     const warns = new Set();
     for (let i = 1; i <= doc.numPages; i++) {
       const page = await doc.getPage(i); const base = page.getViewport({ scale: 1 });
@@ -205,6 +210,7 @@ export function createEngine(ctx) {
     const tips = document.createElement('div'); tips.className = 'pv-tips';
     tips.innerHTML = `<b>Per stampare senza deformazioni:</b> scala <b>100% / «Dimensioni reali»</b> (non «Adatta alla pagina»), carta ${escapeHtml(FORMATS[result.options.format].label)}, disattiva intestazioni e piè di pagina. Il righello sopra ogni foglio ha un tick ogni 10 mm: dopo la stampa misura 100 mm per verificare che la scala sia corretta.${result.options.marginMm <= 5 ? '<br>⚠ Margine ≤ 5 mm: molte stampanti non stampano gli ultimi 4-5 mm; se i bordi risultano tagliati usa 7 o 10 mm.' : ''}${[...warns].map(w => `<br>⚠ ${escapeHtml(w)}`).join('')}`;
     box.appendChild(tips);
+    await task.destroy();
   }
 
   return { analyze, generate, renderPreview, options };
